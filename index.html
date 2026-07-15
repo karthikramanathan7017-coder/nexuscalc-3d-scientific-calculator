@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#05060f" />
+    <meta name="description" content="AI & Data Science · Next Generation 3D Scientific Calculator — Premium glassmorphism UI" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="NEXUSCALC" />
+
+    <link rel="manifest" href="manifest.json" />
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
+    <title>AI &amp; Data Science — 3D Scientific Calculator</title>
+
+    <!-- Google Fonts: Poppins (UI) + JetBrains Mono (display) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"
+        rel="stylesheet"
+    />
+
+    <!-- Project stylesheet -->
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+    <!-- ============================================================
+         PARTICLE / ANIMATED BACKGROUND CANVAS
+         (drawn from script.js — kept behind everything)
+    ============================================================ -->
+    <canvas id="particle-canvas" aria-hidden="true"></canvas>
+    <div class="bg-gradient" aria-hidden="true"></div>
+
+    <!-- ============================================================
+         NEON LOADING SCREEN (auto-removed after page load)
+    ============================================================ -->
+    <div id="loader" class="loader" aria-hidden="true">
+        <div class="loader__logo">
+            <span class="loader__symbol">∑</span>
+        </div>
+        <div class="loader__ring"></div>
+        <p class="loader__text">INITIALIZING&nbsp;CALCULATOR</p>
+    </div>
+
+    <!-- ============================================================
+         MAIN APP
+    ============================================================ -->
+    <main class="app" id="app">
+
+        <!-- ====================== HEADER / AI DASHBOARD ====================== -->
+        <header class="app__header">
+            <!-- Animated neon logo -->
+            <div class="logo" title="AI Scientific Calculator">
+                <span class="logo__glyph">∑</span>
+                <div class="logo__text">
+                    <h1>NEXUS<span class="logo__accent">CALC</span></h1>
+                    <p>AI &amp; Data Science · 3D Edition</p>
+                </div>
+            </div>
+
+            <!-- AI-style status dashboard -->
+            <div class="dashboard" aria-label="Status dashboard">
+                <div class="dashboard__item" title="Current time">
+                    <span class="dashboard__label">TIME</span>
+                    <span class="dashboard__value" id="dash-time">--:--:--</span>
+                </div>
+                <div class="dashboard__item" title="Current date">
+                    <span class="dashboard__label">DATE</span>
+                    <span class="dashboard__value" id="dash-date">--- --</span>
+                </div>
+                <div class="dashboard__item" title="Total calculations performed">
+                    <span class="dashboard__label">COUNT</span>
+                    <span class="dashboard__value" id="dash-count">0</span>
+                </div>
+                <div class="dashboard__item" title="Memory register">
+                    <span class="dashboard__label">MEMORY</span>
+                    <span class="dashboard__value" id="dash-memory">0</span>
+                </div>
+                <div class="dashboard__item" title="Angle mode">
+                    <span class="dashboard__label">MODE</span>
+                    <span class="dashboard__value" id="dash-mode">DEG</span>
+                </div>
+                <div class="dashboard__item" title="Active theme">
+                    <span class="dashboard__label">THEME</span>
+                    <span class="dashboard__value" id="dash-theme">DARK</span>
+                </div>
+            </div>
+
+            <!-- Toolbar: theme + sound toggle -->
+            <div class="toolbar">
+                <button class="tool-btn" id="theme-toggle" title="Toggle theme" aria-label="Toggle theme">
+                    <span class="tool-btn__icon" id="theme-icon">🌙</span>
+                </button>
+                <button class="tool-btn" id="sound-toggle" title="Toggle sound" aria-label="Toggle sound">
+                    <span class="tool-btn__icon" id="sound-icon">🔊</span>
+                </button>
+                <button class="tool-btn" id="mode-toggle" title="Switch DEG / RAD" aria-label="Switch angle mode">
+                    <span class="tool-btn__icon" id="mode-icon">DEG</span>
+                </button>
+                <button class="tool-btn" id="history-toggle" title="Toggle history panel" aria-label="Toggle history panel">
+                    <span class="tool-btn__icon">🕘</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- ====================== CALCULATOR + HISTORY LAYOUT ====================== -->
+        <div class="stage" id="stage">
+
+            <!-- ===================== 3D CALCULATOR BODY ===================== -->
+            <section class="calculator" id="calculator" aria-label="Scientific calculator">
+
+                <!-- ----- DISPLAY ----- -->
+                <div class="display" id="display">
+                    <div class="display__expression" id="expression" aria-live="polite">0</div>
+                    <div class="display__result" id="result" aria-live="polite"></div>
+                    <button class="display__copy" id="copy-btn" title="Copy result" aria-label="Copy result">⧉</button>
+                </div>
+
+                <!-- ----- MEMORY ROW ----- -->
+                <div class="mem-row" role="group" aria-label="Memory functions">
+                    <button class="key key--mem" data-action="mc">MC</button>
+                    <button class="key key--mem" data-action="mr">MR</button>
+                    <button class="key key--mem" data-action="ms">MS</button>
+                    <button class="key key--mem" data-action="m-plus">M+</button>
+                    <button class="key key--mem" data-action="m-minus">M-</button>
+                </div>
+
+                <!-- ----- SCIENTIFIC KEYPAD ----- -->
+                <div class="sci-pad" role="group" aria-label="Scientific functions">
+                    <button class="key key--sci" data-insert="sin(">sin</button>
+                    <button class="key key--sci" data-insert="cos(">cos</button>
+                    <button class="key key--sci" data-insert="tan(">tan</button>
+                    <button class="key key--sci" data-insert="π">π</button>
+                    <button class="key key--sci" data-insert="e">e</button>
+
+                    <button class="key key--sci" data-insert="asin(">sin⁻¹</button>
+                    <button class="key key--sci" data-insert="acos(">cos⁻¹</button>
+                    <button class="key key--sci" data-insert="atan(">tan⁻¹</button>
+                    <button class="key key--sci" data-action="squared">x²</button>
+                    <button class="key key--sci" data-action="cubed">x³</button>
+
+                    <button class="key key--sci" data-insert="log(">log</button>
+                    <button class="key key--sci" data-insert="ln(">ln</button>
+                    <button class="key key--sci" data-action="pow">xʸ</button>
+                    <button class="key key--sci" data-insert="√(">√</button>
+                    <button class="key key--sci" data-insert="∛(">∛</button>
+
+                    <button class="key key--sci" data-action="nth-root">ⁿ√x</button>
+                    <button class="key key--sci" data-action="factorial">x!</button>
+                    <button class="key key--sci" data-insert="abs(">|x|</button>
+                    <button class="key key--sci" data-action="reciprocal">1/x</button>
+                    <button class="key key--sci" data-action="random">rand</button>
+
+                    <button class="key key--sci" data-insert="floor(">⌊x⌋</button>
+                    <button class="key key--sci" data-insert="ceil(">⌈x⌉</button>
+                    <button class="key key--sci" data-insert="round(">round</button>
+                    <button class="key key--sci" data-insert="exp(">exp</button>
+                    <button class="key key--sci" data-insert="mod">mod</button>
+                </div>
+
+                <!-- ----- BASIC + NUMERIC KEYPAD ----- -->
+                <div class="num-pad" role="group" aria-label="Numbers and operators">
+                    <button class="key key--util" data-action="all-clear">AC</button>
+                    <button class="key key--util" data-action="clear">C</button>
+                    <button class="key key--util" data-action="delete">⌫</button>
+                    <button class="key key--op" data-insert="/">÷</button>
+
+                    <button class="key key--num" data-insert="7">7</button>
+                    <button class="key key--num" data-insert="8">8</button>
+                    <button class="key key--num" data-insert="9">9</button>
+                    <button class="key key--op" data-insert="*">×</button>
+
+                    <button class="key key--num" data-insert="4">4</button>
+                    <button class="key key--num" data-insert="5">5</button>
+                    <button class="key key--num" data-insert="6">6</button>
+                    <button class="key key--op" data-insert="-">−</button>
+
+                    <button class="key key--num" data-insert="1">1</button>
+                    <button class="key key--num" data-insert="2">2</button>
+                    <button class="key key--num" data-insert="3">3</button>
+                    <button class="key key--op" data-insert="+">+</button>
+
+                    <button class="key key--util" data-action="negate">±</button>
+                    <button class="key key--num" data-insert="0">0</button>
+                    <button class="key key--num" data-insert=".">.</button>
+                    <button class="key key--op" data-insert="(">(</button>
+
+                    <button class="key key--num" data-insert="%">%</button>
+                    <button class="key key--util" data-action="undo">↶</button>
+                    <button class="key key--util" data-action="redo">↷</button>
+                    <button class="key key--op" data-insert=")">)</button>
+
+                    <button class="key key--eq" data-action="equals" id="equals-btn">=</button>
+                </div>
+
+            </section>
+
+            <!-- ===================== HISTORY PANEL ===================== -->
+            <aside class="history" id="history-panel" aria-label="Calculation history">
+                <div class="history__head">
+                    <h2>History</h2>
+                    <button class="history__clear" id="history-clear" title="Clear history">Clear</button>
+                </div>
+                <ul class="history__list" id="history-list">
+                    <li class="history__empty">No calculations yet.</li>
+                </ul>
+            </aside>
+
+        </div>
+
+        <!-- ====================== FOOTER ====================== -->
+        <footer class="app__footer">
+            <p>Keyboard ready · Press <kbd>Enter</kbd> to calculate · <kbd>Esc</kbd> to clear · <kbd>⌫</kbd> to delete</p>
+        </footer>
+    </main>
+
+    <!-- Toast for copy / error feedback -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <!-- Project script -->
+    <script src="script.js" defer></script>
+
+    <!-- PWA: Register service worker for offline support -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('service-worker.js').catch(() => {});
+            });
+        }
+    </script>
+</body>
+</html>

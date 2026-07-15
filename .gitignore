@@ -1,0 +1,14 @@
+# OS / Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+
+# Node (not used, but ignore if added later)
+node_modules/
+npm-debug.log*
+
+# Temp / test files
+*.tmp
+generate-icons.py
+test-engine.*

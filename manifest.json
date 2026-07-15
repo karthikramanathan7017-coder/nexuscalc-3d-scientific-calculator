@@ -1,0 +1,27 @@
+{
+    "name": "NEXUSCALC — 3D Scientific Calculator",
+    "short_name": "NEXUSCALC",
+    "description": "AI & Data Science · Next Generation 3D Scientific Calculator. Premium glassmorphism UI with full scientific functions, memory, history, keyboard support, and more.",
+    "start_url": "./index.html",
+    "scope": "./",
+    "display": "standalone",
+    "orientation": "any",
+    "background_color": "#05060f",
+    "theme_color": "#05060f",
+    "categories": ["utilities", "education", "productivity"],
+    "lang": "en",
+    "icons": [
+        {
+            "src": "icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any maskable"
+        },
+        {
+            "src": "icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any maskable"
+        }
+    ]
+}
